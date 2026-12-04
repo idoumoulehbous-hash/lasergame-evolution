@@ -38,6 +38,9 @@ export default function LaserGame() {
   const [boardMode, setBoardMode] = useState<Mode>('solo');
   const [message, setMessage] = useState('');
 
+  // Notification globale affichée sur le menu principal.
+  const [notification, setNotification] = useState('');
+
   const theme = THEMES[themeKey];
 
   // Applique les couleurs du thème.
@@ -96,15 +99,32 @@ export default function LaserGame() {
     }
   }, [preferencesLoaded, themeKey, values.mode]);
 
+  // Supprime automatiquement la notification après 5 secondes.
+  useEffect(() => {
+    if (screen !== 'menu' || !notification) return;
+
+    const timer = setTimeout(() => {
+      setNotification('');
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [screen, notification]);
+
   // Modifie les paramètres du menu.
   const patch = (p: Partial<MenuValues>) => {
     setValues((v) => ({ ...v, ...p }));
+  };
+
+  // Affiche une notification sur l'écran principal.
+  const showNotification = (text: string) => {
+    setNotification(text);
   };
 
   // Ouvre une partie.
   const open = (game: Game) => {
     setSession({ id: ++sessionId, game });
     setMessage('');
+    setNotification('');
     setScreen('game');
   };
 
@@ -196,6 +216,7 @@ export default function LaserGame() {
                 onMenu={toMenu}
                 onReplay={replay}
                 onBoard={() => toBoard(session.game.mode)}
+                onNotification={showNotification}
               />
             )}
 
@@ -212,6 +233,92 @@ export default function LaserGame() {
           </motion.div>
         </AnimatePresence>
       </main>
+
+      {/* Notification animée sur l'écran principal */}
+      <AnimatePresence>
+        {screen === 'menu' && notification && (
+          <motion.div
+            key="main-notification"
+            initial={{ opacity: 0, y: -60, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -40, scale: 0.9 }}
+            transition={{
+              type: 'spring',
+              stiffness: 180,
+              damping: 18,
+            }}
+            role="status"
+            style={{
+              position: 'fixed',
+              top: '20px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 9999,
+              width: 'min(92vw, 460px)',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '14px',
+              padding: '17px 20px',
+              borderRadius: '18px',
+              color: '#E5FFEF',
+              background:
+                'linear-gradient(120deg, #153B32, #192D35)',
+              border: '1px solid rgba(70,220,150,0.5)',
+              boxShadow: '0 12px 40px rgba(0,0,0,0.4)',
+            }}
+          >
+            <motion.span
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{
+                duration: 1.3,
+                repeat: Infinity,
+              }}
+              style={{ fontSize: '27px' }}
+            >
+              ✓
+            </motion.span>
+
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div
+                style={{
+                  color: '#83EAB5',
+                  fontSize: '10px',
+                  fontWeight: 900,
+                  letterSpacing: '2px',
+                  marginBottom: '5px',
+                }}
+              >
+                NOTIFICATION
+              </div>
+
+              <div
+                style={{
+                  fontSize: '14px',
+                  fontWeight: 700,
+                }}
+              >
+                {notification}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setNotification('')}
+              aria-label="Fermer la notification"
+              style={{
+                border: 0,
+                background: 'transparent',
+                color: '#C5FFE0',
+                fontSize: '22px',
+                cursor: 'pointer',
+              }}
+            >
+              ×
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </MotionConfig>
   );
 }

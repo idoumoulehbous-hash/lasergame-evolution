@@ -27,6 +27,7 @@ interface Props {
   onMenu: () => void;
   onReplay: () => void;
   onBoard: () => void;
+  onNotification: (text: string) => void;
 }
 
 export default function GameScreen({
@@ -34,6 +35,7 @@ export default function GameScreen({
   onMenu,
   onReplay,
   onBoard,
+  onNotification,
 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useAnimationControls();
@@ -43,7 +45,6 @@ export default function GameScreen({
   const [paused, setPaused] = useState(false);
   const [banner, setBanner] = useState<{ id: number; text: string } | null>(null);
   const [end, setEnd] = useState<EndResult | null>(null);
-  const [note, setNote] = useState('');
   const [muted, setMuted] = useState(false);
 
   // Événements du jeu.
@@ -68,18 +69,18 @@ export default function GameScreen({
 
         if (!result.entry) return;
 
-        setNote('Enregistrement de ton score...');
-
         saveScore(game.mode, result.entry)
           .then((r) => {
-            setNote(
+            onNotification(
               r.persistent
                 ? 'Score enregistré avec succès !'
                 : 'Synchronisation indisponible.'
             );
           })
           .catch(() => {
-            setNote('Serveur injoignable : score non synchronisé.');
+            onNotification(
+              'Serveur injoignable : score non synchronisé.'
+            );
           });
       },
     };
@@ -88,7 +89,7 @@ export default function GameScreen({
       music(false);
       game.destroy();
     };
-  }, [game, stage]);
+  }, [game, stage, onNotification]);
 
   // Affichage temporaire des messages du jeu.
   useEffect(() => {
@@ -146,17 +147,17 @@ export default function GameScreen({
 
   const stats = end?.entry;
 
-  const warning =
-    note.includes('injoignable') ||
-    note.includes('indisponible');
-
   return (
     <div id="game" className="screen game-screen">
       <motion.header
         className="game-heading"
         initial={{ opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 190, damping: 20 }}
+        transition={{
+          type: 'spring',
+          stiffness: 190,
+          damping: 20,
+        }}
       >
         <div className="game-heading-copy">
           <span className="game-eyebrow">
@@ -174,8 +175,15 @@ export default function GameScreen({
 
         <motion.span
           className={`game-live-pill${end ? ' game-finished' : ''}`}
-          animate={end ? { scale: 1 } : { opacity: [1, 0.65, 1] }}
-          transition={{ duration: 1.8, repeat: end ? 0 : Infinity }}
+          animate={
+            end
+              ? { scale: 1 }
+              : { opacity: [1, 0.65, 1] }
+          }
+          transition={{
+            duration: 1.8,
+            repeat: end ? 0 : Infinity,
+          }}
         >
           <i />
           {end
@@ -195,17 +203,37 @@ export default function GameScreen({
         className={hud.inverted ? 'invert' : ''}
         animate={stage}
       >
-        <canvas id="cv" ref={canvas} width={630} height={630} />
+        <canvas
+          id="cv"
+          ref={canvas}
+          width={630}
+          height={630}
+        />
 
         <AnimatePresence>
           {banner && (
             <motion.div
               key={banner.id}
               id="banner"
-              initial={{ opacity: 0, scale: 2.2, rotate: -6 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              exit={{ opacity: 0, y: -36 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+              initial={{
+                opacity: 0,
+                scale: 2.2,
+                rotate: -6,
+              }}
+              animate={{
+                opacity: 1,
+                scale: 1,
+                rotate: 0,
+              }}
+              exit={{
+                opacity: 0,
+                y: -36,
+              }}
+              transition={{
+                type: 'spring',
+                stiffness: 260,
+                damping: 18,
+              }}
             >
               {banner.text}
             </motion.div>
@@ -233,8 +261,14 @@ export default function GameScreen({
                 <motion.div
                   key={count}
                   className="count"
-                  initial={{ scale: 2.6, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
+                  initial={{
+                    scale: 2.6,
+                    opacity: 0,
+                  }}
+                  animate={{
+                    scale: 1,
+                    opacity: 1,
+                  }}
                 >
                   {count}
                 </motion.div>
@@ -243,7 +277,12 @@ export default function GameScreen({
               {overlayKey === 'pause' && (
                 <>
                   <h2>PAUSE</h2>
-                  <Button icon="play" tone="green" onClick={togglePause}>
+
+                  <Button
+                    icon="play"
+                    tone="green"
+                    onClick={togglePause}
+                  >
                     Reprendre
                   </Button>
                 </>
@@ -252,8 +291,16 @@ export default function GameScreen({
               {overlayKey === 'end' && end && (
                 <motion.div
                   className="end-card"
-                  initial={{ opacity: 0, y: 35, scale: 0.9 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  initial={{
+                    opacity: 0,
+                    y: 35,
+                    scale: 0.9,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                  }}
                   transition={{
                     type: 'spring',
                     stiffness: 180,
@@ -281,7 +328,10 @@ export default function GameScreen({
                 >
                   {/* Trophée animé */}
                   <motion.div
-                    initial={{ scale: 0, rotate: -25 }}
+                    initial={{
+                      scale: 0,
+                      rotate: -25,
+                    }}
                     animate={{
                       scale: [0, 1.2, 1],
                       rotate: [-25, 8, 0],
@@ -302,8 +352,14 @@ export default function GameScreen({
 
                   {/* Titre */}
                   <motion.div
-                    initial={{ opacity: 0, letterSpacing: '8px' }}
-                    animate={{ opacity: 1, letterSpacing: '3px' }}
+                    initial={{
+                      opacity: 0,
+                      letterSpacing: '8px',
+                    }}
+                    animate={{
+                      opacity: 1,
+                      letterSpacing: '3px',
+                    }}
                     transition={{ delay: 0.2 }}
                     style={{
                       fontSize: '11px',
@@ -316,8 +372,14 @@ export default function GameScreen({
                   </motion.div>
 
                   <motion.h2
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={{
+                      opacity: 0,
+                      y: 12,
+                    }}
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                    }}
                     transition={{ delay: 0.25 }}
                     style={{
                       fontSize: 'clamp(20px, 4vw, 29px)',
@@ -343,15 +405,25 @@ export default function GameScreen({
                     <>
                       {/* Score principal */}
                       <motion.div
-                        initial={{ opacity: 0, scale: 0.85 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: 0.35, type: 'spring' }}
+                        initial={{
+                          opacity: 0,
+                          scale: 0.85,
+                        }}
+                        animate={{
+                          opacity: 1,
+                          scale: 1,
+                        }}
+                        transition={{
+                          delay: 0.35,
+                          type: 'spring',
+                        }}
                         style={{
                           padding: '16px 12px',
                           borderRadius: '18px',
                           background:
                             'linear-gradient(135deg, rgba(255,215,106,0.18), rgba(255,170,55,0.06))',
-                          border: '1px solid rgba(255,215,106,0.3)',
+                          border:
+                            '1px solid rgba(255,215,106,0.3)',
                           marginBottom: '8px',
                         }}
                       >
@@ -367,15 +439,22 @@ export default function GameScreen({
                         </div>
 
                         <motion.div
-                          initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0 }}
+                          initial={{
+                            opacity: 0,
+                            y: 12,
+                          }}
+                          animate={{
+                            opacity: 1,
+                            y: 0,
+                          }}
                           transition={{ delay: 0.45 }}
                           style={{
                             fontSize: 'clamp(38px, 7vw, 54px)',
                             fontWeight: 900,
                             lineHeight: 1.25,
                             color: '#FFD76A',
-                            textShadow: '0 0 22px rgba(255,215,106,0.25)',
+                            textShadow:
+                              '0 0 22px rgba(255,215,106,0.25)',
                           }}
                         >
                           {stats.score.toLocaleString('fr-FR')}
@@ -395,28 +474,52 @@ export default function GameScreen({
                       <div
                         style={{
                           display: 'grid',
-                          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                          gridTemplateColumns:
+                            'repeat(3, minmax(0, 1fr))',
                           gap: '14px',
                           marginBottom: '10px',
                         }}
                       >
                         {[
-                          { icon: '🚪', value: stats.doors, label: 'Portes' },
-                          { icon: '⚡', value: stats.clicks, label: 'Actions' },
-                          { icon: '⏱️', value: `${stats.time} s`, label: 'Temps' },
+                          {
+                            icon: '🚪',
+                            value: stats.doors,
+                            label: 'Portes',
+                          },
+                          {
+                            icon: '⚡',
+                            value: stats.clicks,
+                            label: 'Actions',
+                          },
+                          {
+                            icon: '⏱️',
+                            value: `${stats.time} s`,
+                            label: 'Temps',
+                          },
                         ].map((item, index) => (
                           <motion.div
                             key={item.label}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{
+                              opacity: 0,
+                              y: 20,
+                            }}
+                            animate={{
+                              opacity: 1,
+                              y: 0,
+                            }}
                             transition={{
                               delay: 0.55 + index * 0.12,
                               type: 'spring',
                             }}
-                            whileHover={{ scale: 1.06, y: -3 }}
+                            whileHover={{
+                              scale: 1.06,
+                              y: -3,
+                            }}
                             style={{
-                              background: 'rgba(255,255,255,0.07)',
-                              border: '1px solid rgba(255,255,255,0.09)',
+                              background:
+                                'rgba(255,255,255,0.07)',
+                              border:
+                                '1px solid rgba(255,255,255,0.09)',
                               borderRadius: '15px',
                               padding: '14px 5px',
                             }}
@@ -427,7 +530,8 @@ export default function GameScreen({
 
                             <div
                               style={{
-                                fontSize: 'clamp(18px, 3vw, 23px)',
+                                fontSize:
+                                  'clamp(18px, 3vw, 23px)',
                                 fontWeight: 800,
                                 margin: '5px 0 3px',
                                 color: '#fff',
@@ -460,158 +564,16 @@ export default function GameScreen({
                     </p>
                   )}
 
-                  {/* Alerte animée */}
-                  <AnimatePresence mode="wait">
-                    {note && (
-                      <motion.div
-                        key={note}
-                        initial={{
-                          opacity: 0,
-                          y: 120,
-                          scale: 0.65,
-                          rotateX: 25,
-                        }}
-                        animate={{
-                          opacity: 1,
-                          y: 0,
-                          scale: 1,
-                          rotateX: 0,
-                        }}
-                        exit={{
-                          opacity: 0,
-                          y: -100,
-                          scale: 0.75,
-                          rotateX: -20,
-                          filter: 'blur(8px)',
-                        }}
-                        transition={{
-                          type: 'spring',
-                          stiffness: 130,
-                          damping: 15,
-                          mass: 0.8,
-                        }}
-                        style={{
-                          width: '100%',
-                          boxSizing: 'border-box',
-                          margin: '15px 0',
-                          perspective: '800px',
-                        }}
-                      >
-                        <motion.div
-                          animate={{
-                            boxShadow: warning
-                              ? [
-                                  '0 0 8px rgba(255,150,60,0.08)',
-                                  '0 0 28px rgba(255,150,60,0.28)',
-                                  '0 0 8px rgba(255,150,60,0.08)',
-                                ]
-                              : [
-                                  '0 0 8px rgba(70,220,150,0.08)',
-                                  '0 0 28px rgba(70,220,150,0.25)',
-                                  '0 0 8px rgba(70,220,150,0.08)',
-                                ],
-                          }}
-                          transition={{ duration: 2, repeat: Infinity }}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '15px',
-                            padding: '18px',
-                            borderRadius: '18px',
-                            background: warning
-                              ? 'linear-gradient(120deg, #382719, #251B20)'
-                              : 'linear-gradient(120deg, #153B32, #192D35)',
-                            border: warning
-                              ? '1px solid rgba(255,165,70,0.55)'
-                              : '1px solid rgba(70,220,150,0.5)',
-                            overflow: 'hidden',
-                            position: 'relative',
-                          }}
-                        >
-                          {/* Icône animée */}
-                          <motion.div
-                            initial={{ scale: 0, rotate: -90 }}
-                            animate={{ scale: 1, rotate: 0 }}
-                            transition={{
-                              delay: 0.2,
-                              type: 'spring',
-                              stiffness: 220,
-                            }}
-                            style={{
-                              width: '52px',
-                              height: '52px',
-                              flexShrink: 0,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              borderRadius: '15px',
-                              background: warning
-                                ? 'rgba(255,165,70,0.16)'
-                                : 'rgba(70,220,150,0.16)',
-                              fontSize: '27px',
-                            }}
-                          >
-                            <motion.span
-                              animate={
-                                warning
-                                  ? { rotate: [0, -10, 10, -10, 0] }
-                                  : { scale: [1, 1.2, 1] }
-                              }
-                              transition={{
-                                duration: 1.4,
-                                repeat: Infinity,
-                              }}
-                            >
-                              {warning ? '⚠️' : '✓'}
-                            </motion.span>
-                          </motion.div>
-
-                          {/* Texte organisé */}
-                          <div
-                            style={{
-                              flex: 1,
-                              minWidth: 0,
-                              textAlign: 'left',
-                            }}
-                          >
-                            <div
-                              style={{
-                                color: warning ? '#FFBC75' : '#83EAB5',
-                                fontSize: '10px',
-                                fontWeight: 900,
-                                letterSpacing: '2px',
-                                marginBottom: '5px',
-                              }}
-                            >
-                              {warning
-                                ? 'SYNCHRONISATION'
-                                : 'ENREGISTREMENT'}
-                            </div>
-
-                            <motion.div
-                              initial={{ opacity: 0, x: 20 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: 0.3 }}
-                              style={{
-                                color: warning ? '#FFE0BC' : '#C5FFE0',
-                                fontSize: '14px',
-                                fontWeight: 800,
-                                lineHeight: 1.5,
-                                overflowWrap: 'anywhere',
-                              }}
-                            >
-                              {note}
-                            </motion.div>
-                          </div>
-                        </motion.div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
                   {/* Boutons */}
                   <motion.div
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={{
+                      opacity: 0,
+                      y: 15,
+                    }}
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                    }}
                     transition={{ delay: 0.7 }}
                     style={{
                       display: 'grid',
@@ -621,15 +583,27 @@ export default function GameScreen({
                       marginTop: '8px',
                     }}
                   >
-                    <Button icon="replay" tone="green" onClick={onReplay}>
+                    <Button
+                      icon="replay"
+                      tone="green"
+                      onClick={onReplay}
+                    >
                       Rejouer
                     </Button>
 
-                    <Button icon="trophy" tone="gold" onClick={onBoard}>
+                    <Button
+                      icon="trophy"
+                      tone="gold"
+                      onClick={onBoard}
+                    >
                       Classements
                     </Button>
 
-                    <Button icon="home" tone="violet" onClick={onMenu}>
+                    <Button
+                      icon="home"
+                      tone="violet"
+                      onClick={onMenu}
+                    >
                       Retour au menu
                     </Button>
                   </motion.div>
@@ -654,7 +628,11 @@ export default function GameScreen({
           Son : {muted ? 'non' : 'oui'}
         </Button>
 
-        <Button icon="home" tone="violet" onClick={onMenu}>
+        <Button
+          icon="home"
+          tone="violet"
+          onClick={onMenu}
+        >
           Menu
         </Button>
       </div>
