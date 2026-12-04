@@ -1,11 +1,20 @@
 
 'use client';
 
-import { AnimatePresence, MotionConfig, motion, useAnimationControls } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useAnimationControls,
+} from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useControls } from '@/hooks/useControls';
 import { useGameLoop } from '@/hooks/useGameLoop';
-import { initAudio, music, playSound, toggleMute } from '@/lib/lasergame/audio';
+import {
+  initAudio,
+  music,
+  playSound,
+  toggleMute,
+} from '@/lib/lasergame/audio';
 import type { Game } from '@/lib/lasergame/engine';
 import { saveScore } from '@/lib/lasergame/net';
 import type { EndResult } from '@/lib/lasergame/types';
@@ -37,7 +46,7 @@ export default function GameScreen({
   const [note, setNote] = useState('');
   const [muted, setMuted] = useState(false);
 
-  // Branche les événements du moteur.
+  // Événements du jeu.
   useEffect(() => {
     let bannerId = 0;
 
@@ -81,7 +90,7 @@ export default function GameScreen({
     };
   }, [game, stage]);
 
-  // Affiche temporairement les messages du jeu.
+  // Affichage temporaire des messages du jeu.
   useEffect(() => {
     if (!banner) return;
 
@@ -89,7 +98,7 @@ export default function GameScreen({
     return () => clearTimeout(id);
   }, [banner]);
 
-  // Compte à rebours 3, 2, 1.
+  // Compte à rebours.
   useEffect(() => {
     if (!counting) return;
 
@@ -116,7 +125,7 @@ export default function GameScreen({
     return () => clearTimeout(id);
   }, [counting, game]);
 
-  // Met le jeu en pause ou le reprend.
+  // Pause et reprise.
   const togglePause = useCallback(() => {
     if (game.togglePause()) {
       setPaused(game.phase === 'pause');
@@ -209,8 +218,18 @@ export default function GameScreen({
               key={overlayKey}
               id="overlay"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              animate={{
+                opacity: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '12px',
+                boxSizing: 'border-box',
+              }}
               exit={{ opacity: 0 }}
+              style={{
+                overflow: 'hidden',
+              }}
             >
               {overlayKey === 'count' && (
                 <motion.div
@@ -244,21 +263,25 @@ export default function GameScreen({
                     delay: 0.1,
                   }}
                   style={{
-                    width: 'min(92vw, 440px)',
-                    maxHeight: '85vh',
-                    overflowY: 'auto',
+                    width: 'min(94vw, 620px)',
+                    minHeight: 'min(650px, calc(100dvh - 32px))',
                     boxSizing: 'border-box',
-                    padding: '24px',
-                    borderRadius: '22px',
+                    padding: 'clamp(18px, 3vw, 30px)',
+                    borderRadius: '26px',
                     background:
                       'linear-gradient(145deg, #211d3b 0%, #111426 100%)',
-                    border: '1px solid rgba(255,255,255,0.16)',
-                    boxShadow: '0 20px 70px rgba(0,0,0,0.55)',
+                    border: '1px solid rgba(255,255,255,0.18)',
+                    boxShadow: '0 25px 80px rgba(0,0,0,0.65)',
                     color: '#fff',
                     textAlign: 'center',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    overflow: 'hidden',
                   }}
                 >
-                  {/* Trophée animé */}
+                  {/* Trophée */}
                   <motion.div
                     initial={{ scale: 0, rotate: -25 }}
                     animate={{
@@ -272,33 +295,36 @@ export default function GameScreen({
                       repeatDelay: 2.5,
                     }}
                     style={{
-                      fontSize: '42px',
-                      marginBottom: '8px',
+                      fontSize: 'clamp(32px, 5vw, 46px)',
+                      marginBottom: '3px',
                     }}
                   >
                     🏆
                   </motion.div>
 
-                  <div
+                  <motion.div
+                    initial={{ opacity: 0, letterSpacing: '8px' }}
+                    animate={{ opacity: 1, letterSpacing: '3px' }}
+                    transition={{ delay: 0.2 }}
                     style={{
                       fontSize: '11px',
                       fontWeight: 800,
-                      letterSpacing: '3px',
                       color: '#FFD76A',
-                      marginBottom: '8px',
+                      marginBottom: '4px',
                     }}
                   >
                     MISSION TERMINÉE
-                  </div>
+                  </motion.div>
 
+                  {/* Titre */}
                   <motion.h2
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
+                    transition={{ delay: 0.25 }}
                     style={{
-                      fontSize: 'clamp(20px, 5vw, 27px)',
+                      fontSize: 'clamp(20px, 4vw, 29px)',
                       lineHeight: 1.25,
-                      margin: '0 0 8px',
+                      margin: '0 0 5px',
                       color: '#fff',
                     }}
                   >
@@ -309,7 +335,7 @@ export default function GameScreen({
                     style={{
                       color: '#B9B7D0',
                       fontSize: '13px',
-                      margin: '0 0 20px',
+                      margin: '0 0 12px',
                     }}
                   >
                     Voici le bilan de ta partie
@@ -317,18 +343,18 @@ export default function GameScreen({
 
                   {stats ? (
                     <>
-                      {/* Score */}
+                      {/* Score principal */}
                       <motion.div
                         initial={{ opacity: 0, scale: 0.85 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: 0.35, type: 'spring' }}
                         style={{
-                          padding: '18px 12px',
-                          borderRadius: '16px',
+                          padding: '16px 12px',
+                          borderRadius: '18px',
                           background:
-                            'linear-gradient(135deg, rgba(255,215,106,0.16), rgba(255,170,55,0.06))',
+                            'linear-gradient(135deg, rgba(255,215,106,0.18), rgba(255,170,55,0.06))',
                           border: '1px solid rgba(255,215,106,0.3)',
-                          marginBottom: '14px',
+                          marginBottom: '8px',
                         }}
                       >
                         <div
@@ -347,11 +373,11 @@ export default function GameScreen({
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: 0.45 }}
                           style={{
-                            fontSize: 'clamp(34px, 8vw, 46px)',
+                            fontSize: 'clamp(38px, 7vw, 54px)',
                             fontWeight: 900,
-                            lineHeight: 1.3,
+                            lineHeight: 1.25,
                             color: '#FFD76A',
-                            textShadow: '0 0 22px rgba(255,215,106,0.2)',
+                            textShadow: '0 0 22px rgba(255,215,106,0.25)',
                           }}
                         >
                           {stats.score.toLocaleString('fr-FR')}
@@ -367,13 +393,13 @@ export default function GameScreen({
                         </div>
                       </motion.div>
 
-                      {/* Statistiques animées */}
+                      {/* Statistiques */}
                       <div
                         style={{
                           display: 'grid',
                           gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                          gap: '9px',
-                          marginBottom: '16px',
+                          gap: '14px',
+                          marginBottom: '10px',
                         }}
                       >
                         {[
@@ -393,19 +419,19 @@ export default function GameScreen({
                             style={{
                               background: 'rgba(255,255,255,0.07)',
                               border: '1px solid rgba(255,255,255,0.09)',
-                              borderRadius: '13px',
-                              padding: '12px 5px',
+                              borderRadius: '15px',
+                              padding: '14px 5px',
                             }}
                           >
-                            <div style={{ fontSize: '19px' }}>
+                            <div style={{ fontSize: '22px' }}>
                               {item.icon}
                             </div>
 
                             <div
                               style={{
-                                fontSize: '19px',
+                                fontSize: 'clamp(18px, 3vw, 23px)',
                                 fontWeight: 800,
-                                margin: '5px 0 2px',
+                                margin: '5px 0 3px',
                                 color: '#fff',
                               }}
                             >
@@ -414,7 +440,7 @@ export default function GameScreen({
 
                             <div
                               style={{
-                                fontSize: '10px',
+                                fontSize: '11px',
                                 color: '#AAA8C2',
                               }}
                             >
@@ -436,7 +462,7 @@ export default function GameScreen({
                     </p>
                   )}
 
-                  {/* Alerte animée : aucune mention de sauvegarde locale */}
+                  {/* Message de synchronisation */}
                   <AnimatePresence mode="wait">
                     {note && (
                       <motion.div
@@ -465,10 +491,11 @@ export default function GameScreen({
                         style={{
                           display: 'flex',
                           alignItems: 'center',
+                          justifyContent: 'center',
                           gap: '10px',
                           padding: '13px',
                           borderRadius: '13px',
-                          marginBottom: '17px',
+                          marginBottom: '10px',
                           background: warning
                             ? 'rgba(255,165,70,0.12)'
                             : 'rgba(70,220,150,0.12)',
@@ -477,7 +504,7 @@ export default function GameScreen({
                             : '1px solid rgba(70,220,150,0.3)',
                           color: warning ? '#FFD09A' : '#A8F0C5',
                           fontSize: '12px',
-                          textAlign: 'left',
+                          textAlign: 'center',
                         }}
                       >
                         <motion.span
@@ -520,7 +547,10 @@ export default function GameScreen({
                     transition={{ delay: 0.7 }}
                     style={{
                       display: 'grid',
-                      gap: '9px',
+                      gridTemplateColumns: '1fr',
+                      gap: '12px',
+                      width: '100%',
+                      marginTop: '8px',
                     }}
                   >
                     <Button icon="replay" tone="green" onClick={onReplay}>
