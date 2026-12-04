@@ -1,3 +1,4 @@
+
 # Lasergame Evolution
 
 Next.js 16 (App Router) · TypeScript · Framer Motion · Canvas · Web Audio
@@ -90,3 +91,5 @@ Les fonctions serverless Vercel ne partagent pas leur mémoire locale. Pour que 
 5. Redéploie le projet après l'ajout des variables.
 
 En production Vercel, si Redis n'est pas configuré, la création d'un salon renvoie maintenant un message explicite au lieu de générer un lien qui ne fonctionnerait pas de façon fiable. Les salons sont conservés pendant 15 minutes après la dernière synchronisation active ; leur durée de vie est renouvelée tant qu'un joueur synchronise sa partie.
+=======
+
