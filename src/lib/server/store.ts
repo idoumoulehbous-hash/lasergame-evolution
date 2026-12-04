@@ -1,6 +1,13 @@
 // Redis (Upstash REST) si configuré, sinon mémoire (développement local).
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const URL_ = process.env.UPSTASH_REDIS_REST_URL?.trim();
+const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+
+console.log("UPSTASH URL CHECK:", {
+  exists: Boolean(URL_),
+  startsWithHttps: URL_?.startsWith("https://"),
+  endsWithSlash: URL_?.endsWith("/"),
+  tokenExists: Boolean(TOKEN),
+});
 export const persistent = Boolean(URL_ && TOKEN);
 
 type Command = [string, string, ...(string | number)[]];
