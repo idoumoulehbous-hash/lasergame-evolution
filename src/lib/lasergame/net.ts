@@ -6,7 +6,10 @@ async function api<T>(url: string, data?: unknown): Promise<T> {
     ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }
     : { cache: 'no-store' });
   const json = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(json.error || 'Serveur indisponible');
+  if (!r.ok) {
+    const base = json.error || `Serveur indisponible (${r.status})`;
+    throw new Error(json.details ? `${base} : ${json.details}` : base);
+  }
   return json as T;
 }
 

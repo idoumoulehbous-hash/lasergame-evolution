@@ -1,5 +1,11 @@
 // Redis (Upstash REST) si configuré, sinon mémoire (développement local).
-const URL_ = process.env.UPSTASH_REDIS_REST_URL?.trim();
+const RAW_URL = process.env.UPSTASH_REDIS_REST_URL?.trim();
+const URL_ = RAW_URL
+  ? (RAW_URL.startsWith('http://') || RAW_URL.startsWith('https://')
+      ? RAW_URL
+      : `https://${RAW_URL}`).replace(/\/+$/, '')
+  : undefined;
+
 const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
 
 console.log("UPSTASH URL CHECK:", {
@@ -48,14 +54,28 @@ function local([cmd, key, ...a]: Command): any {
 
 export async function redis(...cmds: Command[]): Promise<any[]> {
   if (!persistent) return cmds.map(local);
+  if (!/^https?:\/\//i.test(URL_)) {
+    throw new Error('URL Redis invalide : une URL REST HTTPS (KV_REST_API_URL / UPSTASH_REDIS_REST_URL) est requise');
+  }
   const r = await fetch(`${URL_}/pipeline`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${TOKEN}` },
+    headers: {
+      Authorization: `Bearer ${TOKEN}`,
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(cmds),
     cache: 'no-store',
   });
-  if (!r.ok) throw new Error('redis ' + r.status);
-  return ((await r.json()) as { result: any }[]).map((x) => x.result);
+  if (!r.ok) {
+    const body = await r.text().catch(() => '');
+    throw new Error(`redis ${r.status}${body ? `: ${body.slice(0, 120)}` : ''}`);
+  }
+  const items = (await r.json()) as { result?: any; error?: string }[];
+  if (!Array.isArray(items)) throw new Error('redis: réponse pipeline invalide');
+  return items.map((x) => {
+    if (x?.error) throw new Error(`redis: ${x.error}`);
+    return x?.result ?? null;
+  });
 }
 
 export const reply = (data: unknown, status = 200) =>

@@ -8,7 +8,10 @@ export const dynamic = 'force-dynamic';
 const TTL = 900;
 const key = (code: string, part: string) => `lg:room:${code}:${part}`;
 const clean = (c: unknown) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
-const parse = (s: string | null) => (s ? JSON.parse(s) : null);
+const parse = (s: unknown) => {
+  if (s === null || s === undefined || s === '') return null;
+  return typeof s === 'string' ? JSON.parse(s) : s;
+};
 
 async function snapshot(code: string): Promise<RoomSnapshot | null> {
   const [meta, p0, p1, start] = await redis(
@@ -27,8 +30,12 @@ export async function GET(req: Request) {
   try {
     const snap = await snapshot(clean(new URL(req.url).searchParams.get('code')));
     return snap ? reply(snap) : reply({ error: 'Salon introuvable' }, 404);
-  } catch {
-    return reply({ error: 'Serveur indisponible' }, 500);
+  } catch (error) {
+    console.error('ERREUR API ROOM GET:', error);
+    return reply({
+      error: 'Serveur indisponible',
+      details: error instanceof Error ? error.message : String(error),
+    }, 500);
   }
 }
 
