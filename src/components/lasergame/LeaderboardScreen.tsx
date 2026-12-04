@@ -7,8 +7,17 @@ import Icon, { type IconName } from './Icon';
 import { Button } from './ui';
 
 type SortKey = 'score' | 'doors' | 'clicks' | 'walls' | 'time';
-const MODE_ICONS: Record<Mode, IconName> = { solo: 'user', bots: 'bot', duo: 'users', online: 'globe' };
-const MODE_NAMES: Record<Mode, string> = { solo: 'Solo', bots: 'Bots', duo: '2 joueurs', online: 'En ligne' };
+const MODE_ICONS: Record<Mode, IconName> = {
+  solo: 'user',
+  bots: 'bot',
+  duo: 'users',
+};
+
+const MODE_NAMES: Record<Mode, string> = {
+  solo: 'Solo',
+  bots: 'Bots',
+  duo: '2 joueurs',
+};
 const SORTS: Record<SortKey, [label: string, direction: 1 | -1]> = {
   score: ['Meilleur score', -1], doors: ['Plus de portes', -1], clicks: ['Moins d’actions', 1],
   walls: ['Plus de murs', -1], time: ['Plus rapide', 1],
