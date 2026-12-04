@@ -1,7 +1,7 @@
 
 'use client';
 
-import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion, useAnimationControls } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useControls } from '@/hooks/useControls';
 import { useGameLoop } from '@/hooks/useGameLoop';
@@ -66,11 +66,11 @@ export default function GameScreen({
             setNote(
               r.persistent
                 ? 'Score enregistré avec succès !'
-                : 'Score conservé sur cet appareil.'
+                : 'Synchronisation indisponible.'
             );
           })
           .catch(() => {
-            setNote('Serveur injoignable : score conservé sur cet appareil.');
+            setNote('Serveur injoignable : score non synchronisé.');
           });
       },
     };
@@ -136,6 +136,10 @@ export default function GameScreen({
         : null;
 
   const stats = end?.entry;
+
+  const warning =
+    note.includes('injoignable') ||
+    note.includes('indisponible');
 
   return (
     <div id="game" className="screen game-screen">
@@ -254,13 +258,18 @@ export default function GameScreen({
                     textAlign: 'center',
                   }}
                 >
+                  {/* Trophée animé */}
                   <motion.div
                     initial={{ scale: 0, rotate: -25 }}
-                    animate={{ scale: 1, rotate: 0 }}
+                    animate={{
+                      scale: [0, 1.2, 1],
+                      rotate: [-25, 8, 0],
+                      y: [0, -7, 0],
+                    }}
                     transition={{
-                      type: 'spring',
-                      stiffness: 220,
-                      delay: 0.25,
+                      duration: 0.8,
+                      repeat: Infinity,
+                      repeatDelay: 2.5,
                     }}
                     style={{
                       fontSize: '42px',
@@ -282,7 +291,10 @@ export default function GameScreen({
                     MISSION TERMINÉE
                   </div>
 
-                  <h2
+                  <motion.h2
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
                     style={{
                       fontSize: 'clamp(20px, 5vw, 27px)',
                       lineHeight: 1.25,
@@ -291,7 +303,7 @@ export default function GameScreen({
                     }}
                   >
                     {end.title}
-                  </h2>
+                  </motion.h2>
 
                   <p
                     style={{
@@ -305,7 +317,11 @@ export default function GameScreen({
 
                   {stats ? (
                     <>
-                      <div
+                      {/* Score */}
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.35, type: 'spring' }}
                         style={{
                           padding: '18px 12px',
                           borderRadius: '16px',
@@ -329,7 +345,7 @@ export default function GameScreen({
                         <motion.div
                           initial={{ opacity: 0, y: 12 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.35 }}
+                          transition={{ delay: 0.45 }}
                           style={{
                             fontSize: 'clamp(34px, 8vw, 46px)',
                             fontWeight: 900,
@@ -349,8 +365,9 @@ export default function GameScreen({
                         >
                           points
                         </div>
-                      </div>
+                      </motion.div>
 
+                      {/* Statistiques animées */}
                       <div
                         style={{
                           display: 'grid',
@@ -360,24 +377,19 @@ export default function GameScreen({
                         }}
                       >
                         {[
-                          {
-                            icon: '🚪',
-                            value: stats.doors,
-                            label: 'Portes',
-                          },
-                          {
-                            icon: '⚡',
-                            value: stats.clicks,
-                            label: 'Actions',
-                          },
-                          {
-                            icon: '⏱️',
-                            value: `${stats.time} s`,
-                            label: 'Temps',
-                          },
-                        ].map((item) => (
-                          <div
+                          { icon: '🚪', value: stats.doors, label: 'Portes' },
+                          { icon: '⚡', value: stats.clicks, label: 'Actions' },
+                          { icon: '⏱️', value: `${stats.time} s`, label: 'Temps' },
+                        ].map((item, index) => (
+                          <motion.div
                             key={item.label}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{
+                              delay: 0.55 + index * 0.12,
+                              type: 'spring',
+                            }}
+                            whileHover={{ scale: 1.06, y: -3 }}
                             style={{
                               background: 'rgba(255,255,255,0.07)',
                               border: '1px solid rgba(255,255,255,0.09)',
@@ -408,7 +420,7 @@ export default function GameScreen({
                             >
                               {item.label}
                             </div>
-                          </div>
+                          </motion.div>
                         ))}
                       </div>
                     </>
@@ -424,67 +436,105 @@ export default function GameScreen({
                     </p>
                   )}
 
-                  {note && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        padding: '11px',
-                        borderRadius: '11px',
-                        background: note.includes('injoignable')
-                          ? 'rgba(255,170,70,0.12)'
-                          : 'rgba(90,210,150,0.10)',
-                        border: note.includes('injoignable')
-                          ? '1px solid rgba(255,170,70,0.25)'
-                          : '1px solid rgba(90,210,150,0.22)',
-                        color: note.includes('injoignable')
-                          ? '#FFD09A'
-                          : '#A8F0C5',
-                        fontSize: '12px',
-                        marginBottom: '17px',
-                      }}
-                    >
-                      <span>
-                        {note.includes('injoignable') ? '⚠️' : '✓'}
-                      </span>
-                      <span>{note}</span>
-                    </motion.div>
-                  )}
+                  {/* Alerte animée : aucune mention de sauvegarde locale */}
+                  <AnimatePresence mode="wait">
+                    {note && (
+                      <motion.div
+                        key={note}
+                        initial={{ opacity: 0, y: 25, scale: 0.85 }}
+                        animate={{
+                          opacity: 1,
+                          y: 0,
+                          scale: 1,
+                          boxShadow: [
+                            '0 0 0 rgba(255,170,70,0)',
+                            '0 0 22px rgba(255,170,70,0.16)',
+                            '0 0 0 rgba(255,170,70,0)',
+                          ],
+                        }}
+                        exit={{ opacity: 0, y: -12, scale: 0.9 }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 220,
+                          damping: 17,
+                          boxShadow: {
+                            duration: 2,
+                            repeat: Infinity,
+                          },
+                        }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          padding: '13px',
+                          borderRadius: '13px',
+                          marginBottom: '17px',
+                          background: warning
+                            ? 'rgba(255,165,70,0.12)'
+                            : 'rgba(70,220,150,0.12)',
+                          border: warning
+                            ? '1px solid rgba(255,165,70,0.35)'
+                            : '1px solid rgba(70,220,150,0.3)',
+                          color: warning ? '#FFD09A' : '#A8F0C5',
+                          fontSize: '12px',
+                          textAlign: 'left',
+                        }}
+                      >
+                        <motion.span
+                          animate={
+                            warning
+                              ? {
+                                  rotate: [0, -12, 12, -8, 0],
+                                  scale: [1, 1.15, 1],
+                                }
+                              : { scale: [1, 1.25, 1] }
+                          }
+                          transition={{
+                            duration: 1.5,
+                            repeat: Infinity,
+                            ease: 'easeInOut',
+                          }}
+                          style={{
+                            fontSize: '21px',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {warning ? '⚠️' : '✓'}
+                        </motion.span>
 
-                  <div
+                        <motion.span
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ delay: 0.2 }}
+                        >
+                          {note}
+                        </motion.span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Boutons */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.7 }}
                     style={{
                       display: 'grid',
                       gap: '9px',
                     }}
                   >
-                    <Button
-                      icon="replay"
-                      tone="green"
-                      onClick={onReplay}
-                    >
+                    <Button icon="replay" tone="green" onClick={onReplay}>
                       Rejouer
                     </Button>
 
-                    <Button
-                      icon="trophy"
-                      tone="gold"
-                      onClick={onBoard}
-                    >
+                    <Button icon="trophy" tone="gold" onClick={onBoard}>
                       Classements
                     </Button>
 
-                    <Button
-                      icon="home"
-                      tone="violet"
-                      onClick={onMenu}
-                    >
+                    <Button icon="home" tone="violet" onClick={onMenu}>
                       Retour au menu
                     </Button>
-                  </div>
+                  </motion.div>
                 </motion.div>
               )}
             </motion.div>
