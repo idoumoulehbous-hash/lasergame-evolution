@@ -22,12 +22,20 @@ import Hud from './Hud';
 import TouchControls from './TouchControls';
 import { Button } from './ui';
 
+interface VictoryData {
+  title: string;
+  score: number;
+  doors: number;
+  clicks: number;
+  time: number;
+}
+
 interface Props {
   game: Game;
   onMenu: () => void;
   onReplay: () => void;
   onBoard: () => void;
-  onNotification: (text: string) => void;
+  onVictory: (result: VictoryData) => void;
 }
 
 export default function GameScreen({
@@ -35,7 +43,7 @@ export default function GameScreen({
   onMenu,
   onReplay,
   onBoard,
-  onNotification,
+  onVictory,
 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useAnimationControls();
@@ -63,25 +71,25 @@ export default function GameScreen({
 
       sound: playSound,
 
+      // Fin de partie et préparation de l'écran de victoire.
       end: (result) => {
         music(false);
         setEnd(result);
 
         if (!result.entry) return;
 
-        saveScore(game.mode, result.entry)
-          .then((r) => {
-            onNotification(
-              r.persistent
-                ? 'Score enregistré avec succès !'
-                : 'Synchronisation indisponible.'
-            );
-          })
-          .catch(() => {
-            onNotification(
-              'Serveur injoignable : score non synchronisé.'
-            );
-          });
+        onVictory({
+          title: result.title,
+          score: result.entry.score,
+          doors: result.entry.doors,
+          clicks: result.entry.clicks,
+          time: result.entry.time,
+        });
+
+        // Enregistre le score sans bloquer l'écran de victoire.
+        saveScore(game.mode, result.entry).catch(() => {
+          // Le jeu continue même si le serveur est indisponible.
+        });
       },
     };
 
@@ -89,7 +97,7 @@ export default function GameScreen({
       music(false);
       game.destroy();
     };
-  }, [game, stage, onNotification]);
+  }, [game, stage, onVictory]);
 
   // Affichage temporaire des messages du jeu.
   useEffect(() => {
@@ -210,6 +218,7 @@ export default function GameScreen({
           height={630}
         />
 
+        {/* Messages temporaires du jeu */}
         <AnimatePresence>
           {banner && (
             <motion.div
@@ -240,6 +249,7 @@ export default function GameScreen({
           )}
         </AnimatePresence>
 
+        {/* Écrans de compte à rebours, pause et fin de partie */}
         <AnimatePresence>
           {overlayKey && (
             <motion.div
@@ -326,7 +336,7 @@ export default function GameScreen({
                     overflow: 'hidden',
                   }}
                 >
-                  {/* Trophée animé */}
+                  {/* Trophée */}
                   <motion.div
                     initial={{
                       scale: 0,
@@ -350,7 +360,6 @@ export default function GameScreen({
                     🏆
                   </motion.div>
 
-                  {/* Titre */}
                   <motion.div
                     initial={{
                       opacity: 0,

@@ -21,6 +21,14 @@ interface Session {
   game: Game;
 }
 
+interface VictoryData {
+  title: string;
+  score: number;
+  doors: number;
+  clicks: number;
+  time: number;
+}
+
 let sessionId = 0;
 
 export default function LaserGame() {
@@ -38,8 +46,8 @@ export default function LaserGame() {
   const [boardMode, setBoardMode] = useState<Mode>('solo');
   const [message, setMessage] = useState('');
 
-  // Notification globale affichée sur le menu principal.
-  const [notification, setNotification] = useState('');
+  // Informations de l'écran de victoire.
+  const [victory, setVictory] = useState<VictoryData | null>(null);
 
   const theme = THEMES[themeKey];
 
@@ -99,32 +107,16 @@ export default function LaserGame() {
     }
   }, [preferencesLoaded, themeKey, values.mode]);
 
-  // Supprime automatiquement la notification après 5 secondes.
-  useEffect(() => {
-    if (screen !== 'menu' || !notification) return;
-
-    const timer = setTimeout(() => {
-      setNotification('');
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  }, [screen, notification]);
-
   // Modifie les paramètres du menu.
   const patch = (p: Partial<MenuValues>) => {
     setValues((v) => ({ ...v, ...p }));
   };
 
-  // Affiche une notification sur l'écran principal.
-  const showNotification = (text: string) => {
-    setNotification(text);
-  };
-
   // Ouvre une partie.
   const open = (game: Game) => {
     setSession({ id: ++sessionId, game });
+    setVictory(null);
     setMessage('');
-    setNotification('');
     setScreen('game');
   };
 
@@ -155,10 +147,16 @@ export default function LaserGame() {
     setScreen('menu');
   };
 
+  // Ferme l'écran de victoire.
+  const closeVictory = () => {
+    setVictory(null);
+  };
+
   // Ouvre le classement.
   const toBoard = (mode: Mode) => {
     setBoardMode(mode);
     setSession(null);
+    setVictory(null);
     setScreen('board');
   };
 
@@ -216,7 +214,7 @@ export default function LaserGame() {
                 onMenu={toMenu}
                 onReplay={replay}
                 onBoard={() => toBoard(session.game.mode)}
-                onNotification={showNotification}
+                onVictory={setVictory}
               />
             )}
 
@@ -234,88 +232,301 @@ export default function LaserGame() {
         </AnimatePresence>
       </main>
 
-      {/* Notification animée sur l'écran principal */}
+      {/* Grand écran de victoire sur le menu principal */}
       <AnimatePresence>
-        {screen === 'menu' && notification && (
+        {screen === 'menu' && victory && (
           <motion.div
-            key="main-notification"
-            initial={{ opacity: 0, y: -60, scale: 0.85 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -40, scale: 0.9 }}
-            transition={{
-              type: 'spring',
-              stiffness: 180,
-              damping: 18,
-            }}
-            role="status"
+            key="victory-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45 }}
             style={{
               position: 'fixed',
-              top: '20px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              zIndex: 9999,
-              width: 'min(92vw, 460px)',
-              boxSizing: 'border-box',
+              inset: 0,
+              zIndex: 10000,
               display: 'flex',
               alignItems: 'center',
-              gap: '14px',
-              padding: '17px 20px',
-              borderRadius: '18px',
-              color: '#E5FFEF',
-              background:
-                'linear-gradient(120deg, #153B32, #192D35)',
-              border: '1px solid rgba(70,220,150,0.5)',
-              boxShadow: '0 12px 40px rgba(0,0,0,0.4)',
+              justifyContent: 'center',
+              padding: '20px',
+              boxSizing: 'border-box',
+              background: 'rgba(5, 7, 20, 0.96)',
+              backdropFilter: 'blur(18px)',
+              overflowY: 'auto',
             }}
           >
-            <motion.span
-              animate={{ scale: [1, 1.2, 1] }}
+            {/* Lumières décoratives */}
+            <motion.div
+              animate={{
+                opacity: [0.25, 0.65, 0.25],
+                scale: [1, 1.2, 1],
+              }}
               transition={{
-                duration: 1.3,
+                duration: 4,
                 repeat: Infinity,
               }}
-              style={{ fontSize: '27px' }}
-            >
-              ✓
-            </motion.span>
-
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div
-                style={{
-                  color: '#83EAB5',
-                  fontSize: '10px',
-                  fontWeight: 900,
-                  letterSpacing: '2px',
-                  marginBottom: '5px',
-                }}
-              >
-                NOTIFICATION
-              </div>
-
-              <div
-                style={{
-                  fontSize: '14px',
-                  fontWeight: 700,
-                }}
-              >
-                {notification}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setNotification('')}
-              aria-label="Fermer la notification"
               style={{
-                border: 0,
-                background: 'transparent',
-                color: '#C5FFE0',
-                fontSize: '22px',
-                cursor: 'pointer',
+                position: 'absolute',
+                width: 'min(80vw, 700px)',
+                height: 'min(80vw, 700px)',
+                borderRadius: '50%',
+                background:
+                  'radial-gradient(circle, rgba(130,75,255,0.24), transparent 70%)',
+                pointerEvents: 'none',
+              }}
+            />
+
+            <motion.div
+              initial={{
+                opacity: 0,
+                scale: 0.55,
+                y: 100,
+                rotateX: 15,
+              }}
+              animate={{
+                opacity: 1,
+                scale: 1,
+                y: 0,
+                rotateX: 0,
+              }}
+              exit={{
+                opacity: 0,
+                scale: 0.8,
+                y: -70,
+              }}
+              transition={{
+                type: 'spring',
+                stiffness: 100,
+                damping: 16,
+              }}
+              style={{
+                position: 'relative',
+                width: 'min(100%, 900px)',
+                minHeight: 'min(85vh, 760px)',
+                padding: 'clamp(24px, 5vw, 55px)',
+                boxSizing: 'border-box',
+                borderRadius: '32px',
+                textAlign: 'center',
+                color: '#fff',
+                background:
+                  'linear-gradient(145deg, #29204D 0%, #111426 55%, #172B3A 100%)',
+                border: '1px solid rgba(255,215,106,0.45)',
+                boxShadow:
+                  '0 0 100px rgba(150,90,255,0.22), 0 30px 100px #000',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '20px',
+                overflow: 'hidden',
               }}
             >
-              ×
-            </button>
+              {/* Trophée */}
+              <motion.div
+                animate={{
+                  y: [0, -15, 0],
+                  rotate: [0, 7, -7, 0],
+                  scale: [1, 1.12, 1],
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                }}
+                style={{
+                  fontSize: 'clamp(75px, 12vw, 120px)',
+                  filter:
+                    'drop-shadow(0 0 30px rgba(255,215,106,0.5))',
+                }}
+              >
+                🏆
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.25 }}
+                style={{
+                  color: '#FFD76A',
+                  fontSize: '13px',
+                  fontWeight: 900,
+                  letterSpacing: '5px',
+                }}
+              >
+                MISSION ACCOMPLIE
+              </motion.div>
+
+              {/* Titre de victoire */}
+              <motion.h1
+                initial={{ opacity: 0, scale: 0.7 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{
+                  delay: 0.4,
+                  type: 'spring',
+                }}
+                style={{
+                  fontSize: 'clamp(30px, 6vw, 58px)',
+                  lineHeight: 1.15,
+                  margin: 0,
+                  fontWeight: 950,
+                  background:
+                    'linear-gradient(90deg, #FFF0A8, #FFD76A, #FF9F43)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                }}
+              >
+                {victory.title}
+              </motion.h1>
+
+              <p
+                style={{
+                  color: '#C8C4DD',
+                  fontSize: '17px',
+                  margin: 0,
+                }}
+              >
+                Incroyable ! Tu as réussi à trouver la sortie.
+              </p>
+
+              {/* Score */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{
+                  delay: 0.6,
+                  type: 'spring',
+                }}
+                style={{
+                  width: '100%',
+                  padding: '25px 15px',
+                  boxSizing: 'border-box',
+                  borderRadius: '24px',
+                  background: 'rgba(255,215,106,0.10)',
+                  border: '1px solid rgba(255,215,106,0.35)',
+                }}
+              >
+                <div
+                  style={{
+                    color: '#E6D5A5',
+                    fontSize: '13px',
+                    letterSpacing: '4px',
+                  }}
+                >
+                  SCORE TOTAL
+                </div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 25 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.85 }}
+                  style={{
+                    fontSize: 'clamp(55px, 10vw, 90px)',
+                    fontWeight: 950,
+                    color: '#FFD76A',
+                    textShadow:
+                      '0 0 35px rgba(255,215,106,0.3)',
+                  }}
+                >
+                  {victory.score.toLocaleString('fr-FR')}
+                </motion.div>
+
+                <div style={{ color: '#D4C9A8' }}>
+                  POINTS
+                </div>
+              </motion.div>
+
+              {/* Statistiques */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns:
+                    'repeat(3, minmax(0, 1fr))',
+                  width: '100%',
+                  gap: '12px',
+                }}
+              >
+                {[
+                  {
+                    icon: '🚪',
+                    value: victory.doors,
+                    label: 'PORTES',
+                  },
+                  {
+                    icon: '⚡',
+                    value: victory.clicks,
+                    label: 'ACTIONS',
+                  },
+                  {
+                    icon: '⏱️',
+                    value: `${victory.time} s`,
+                    label: 'TEMPS',
+                  },
+                ].map((item, index) => (
+                  <motion.div
+                    key={item.label}
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      delay: 1 + index * 0.15,
+                    }}
+                    style={{
+                      padding: '20px 8px',
+                      borderRadius: '18px',
+                      background: 'rgba(255,255,255,0.07)',
+                      border:
+                        '1px solid rgba(255,255,255,0.12)',
+                    }}
+                  >
+                    <div style={{ fontSize: '30px' }}>
+                      {item.icon}
+                    </div>
+
+                    <div
+                      style={{
+                        fontSize: 'clamp(20px, 4vw, 30px)',
+                        fontWeight: 900,
+                        margin: '8px 0',
+                      }}
+                    >
+                      {item.value}
+                    </div>
+
+                    <div
+                      style={{
+                        color: '#AAA8C2',
+                        fontSize: '11px',
+                        fontWeight: 800,
+                      }}
+                    >
+                      {item.label}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              {/* Bouton de fermeture */}
+              <motion.button
+                whileHover={{ scale: 1.06, y: -3 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={closeVictory}
+                style={{
+                  width: '100%',
+                  maxWidth: '380px',
+                  padding: '19px',
+                  border: 0,
+                  borderRadius: '16px',
+                  background:
+                    'linear-gradient(90deg, #FFD76A, #FF9F43)',
+                  color: '#21162A',
+                  fontSize: '17px',
+                  fontWeight: 950,
+                  cursor: 'pointer',
+                  boxShadow:
+                    '0 8px 30px rgba(255,180,60,0.25)',
+                }}
+              >
+                CONTINUER VERS LE MENU
+              </motion.button>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
