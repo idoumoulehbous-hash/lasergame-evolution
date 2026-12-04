@@ -343,17 +343,17 @@ export default function GameScreen({
               position: 'fixed',
               inset: 0,
               zIndex: 99999,
-              width: '90%',
-              height: '90dvh',
+              width: '100%',
+              height: '100%',
               overflow: 'hidden',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               padding: '12px',
               boxSizing: 'border-box',
-              background:
-                'radial-gradient(circle at 50% 20%, rgba(100,65,180,0.35), transparent 45%), rgba(5,7,20,0.97)',
-              backdropFilter: 'blur(16px)',
+              // background:
+              //   'radial-gradient(circle at 50% 20%, rgba(100,65,180,0.35), transparent 45%), rgba(5,7,20,0.97)',
+              // backdropFilter: 'blur(16px)',
             }}
           >
             {/* Lumières décoratives */}
