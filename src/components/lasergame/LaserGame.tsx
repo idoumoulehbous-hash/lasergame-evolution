@@ -232,7 +232,7 @@ export default function LaserGame() {
         </AnimatePresence>
       </main>
 
-      {/* Grand écran de victoire sur le menu principal */}
+      {/* Écran de victoire sur le menu principal */}
       <AnimatePresence>
         {screen === 'menu' && victory && (
           <motion.div
@@ -240,19 +240,21 @@ export default function LaserGame() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.45 }}
+            transition={{ duration: 0.4 }}
             style={{
               position: 'fixed',
               inset: 0,
-              zIndex: 10000,
+              zIndex: 40000,
+              width: '100%',
+              height: '100dvh',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: '20px',
+              padding: '12px',
               boxSizing: 'border-box',
               background: 'rgba(5, 7, 20, 0.96)',
               backdropFilter: 'blur(18px)',
-              overflowY: 'auto',
+              overflow: 'hidden',
             }}
           >
             {/* Lumières décoratives */}
@@ -267,8 +269,8 @@ export default function LaserGame() {
               }}
               style={{
                 position: 'absolute',
-                width: 'min(80vw, 700px)',
-                height: 'min(80vw, 700px)',
+                width: 'min(80vw, 400px)',
+                height: 'min(80vw, 200px)',
                 borderRadius: '50%',
                 background:
                   'radial-gradient(circle, rgba(130,75,255,0.24), transparent 70%)',
@@ -276,12 +278,13 @@ export default function LaserGame() {
               }}
             />
 
+            {/* Carte de victoire compacte et centrée */}
             <motion.div
               initial={{
                 opacity: 0,
-                scale: 0.55,
-                y: 100,
-                rotateX: 15,
+                scale: 0.75,
+                y: 35,
+                rotateX: 10,
               }}
               animate={{
                 opacity: 1,
@@ -291,65 +294,66 @@ export default function LaserGame() {
               }}
               exit={{
                 opacity: 0,
-                scale: 0.8,
-                y: -70,
+                scale: 0.85,
+                y: 25,
               }}
               transition={{
                 type: 'spring',
-                stiffness: 100,
-                damping: 16,
+                stiffness: 150,
+                damping: 20,
               }}
               style={{
                 position: 'relative',
-                width: 'min(100%, 900px)',
-                minHeight: 'min(85vh, 760px)',
-                padding: 'clamp(24px, 5vw, 55px)',
+                width: 'min(92vw, 430px)',
+                maxHeight: 'calc(100dvh - 32px)',
+                padding: 'clamp(16px, 2.5vh, 24px)',
                 boxSizing: 'border-box',
-                borderRadius: '32px',
+                borderRadius: '26px',
                 textAlign: 'center',
                 color: '#fff',
                 background:
                   'linear-gradient(145deg, #29204D 0%, #111426 55%, #172B3A 100%)',
                 border: '1px solid rgba(255,215,106,0.45)',
                 boxShadow:
-                  '0 0 100px rgba(150,90,255,0.22), 0 30px 100px #000',
+                  '0 0 70px rgba(150,90,255,0.22), 0 25px 70px #000',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '20px',
+                gap: '10px',
                 overflow: 'hidden',
               }}
             >
               {/* Trophée */}
               <motion.div
                 animate={{
-                  y: [0, -15, 0],
-                  rotate: [0, 7, -7, 0],
-                  scale: [1, 1.12, 1],
+                  y: [0, -8, 0],
+                  rotate: [0, 5, -5, 0],
+                  scale: [1, 1.08, 1],
                 }}
                 transition={{
                   duration: 3,
                   repeat: Infinity,
                 }}
                 style={{
-                  fontSize: 'clamp(75px, 12vw, 120px)',
+                  fontSize: 'clamp(55px, 9vh, 70px)',
+                  lineHeight: 1,
                   filter:
-                    'drop-shadow(0 0 30px rgba(255,215,106,0.5))',
+                    'drop-shadow(0 0 22px rgba(255,215,106,0.5))',
                 }}
               >
                 🏆
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25 }}
+                transition={{ delay: 0.2 }}
                 style={{
                   color: '#FFD76A',
-                  fontSize: '13px',
-                  fontWeight: 900,
-                  letterSpacing: '5px',
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  letterSpacing: '4px',
                 }}
               >
                 MISSION ACCOMPLIE
@@ -360,14 +364,14 @@ export default function LaserGame() {
                 initial={{ opacity: 0, scale: 0.7 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{
-                  delay: 0.4,
+                  delay: 0.3,
                   type: 'spring',
                 }}
                 style={{
-                  fontSize: 'clamp(30px, 6vw, 58px)',
+                  fontSize: 'clamp(25px, 5vw, 34px)',
                   lineHeight: 1.15,
                   margin: 0,
-                  fontWeight: 950,
+                  fontWeight: 900,
                   background:
                     'linear-gradient(90deg, #FFF0A8, #FFD76A, #FF9F43)',
                   WebkitBackgroundClip: 'text',
@@ -380,11 +384,11 @@ export default function LaserGame() {
               <p
                 style={{
                   color: '#C8C4DD',
-                  fontSize: '17px',
+                  fontSize: '13px',
                   margin: 0,
                 }}
               >
-                Incroyable ! Tu as réussi à trouver la sortie.
+                Incroyable ! Tu as trouvé la sortie.
               </p>
 
               {/* Score */}
@@ -392,14 +396,14 @@ export default function LaserGame() {
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{
-                  delay: 0.6,
+                  delay: 0.5,
                   type: 'spring',
                 }}
                 style={{
                   width: '100%',
-                  padding: '25px 15px',
+                  padding: '12px',
                   boxSizing: 'border-box',
-                  borderRadius: '24px',
+                  borderRadius: '18px',
                   background: 'rgba(255,215,106,0.10)',
                   border: '1px solid rgba(255,215,106,0.35)',
                 }}
@@ -407,29 +411,36 @@ export default function LaserGame() {
                 <div
                   style={{
                     color: '#E6D5A5',
-                    fontSize: '13px',
-                    letterSpacing: '4px',
+                    fontSize: '10px',
+                    letterSpacing: '3px',
+                    fontWeight: 800,
                   }}
                 >
                   SCORE TOTAL
                 </div>
 
                 <motion.div
-                  initial={{ opacity: 0, y: 25 }}
+                  initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.85 }}
+                  transition={{ delay: 0.7 }}
                   style={{
-                    fontSize: 'clamp(55px, 10vw, 90px)',
-                    fontWeight: 950,
+                    fontSize: 'clamp(42px, 7vh, 58px)',
+                    fontWeight: 900,
+                    lineHeight: 1.15,
                     color: '#FFD76A',
                     textShadow:
-                      '0 0 35px rgba(255,215,106,0.3)',
+                      '0 0 25px rgba(255,215,106,0.3)',
                   }}
                 >
                   {victory.score.toLocaleString('fr-FR')}
                 </motion.div>
 
-                <div style={{ color: '#D4C9A8' }}>
+                <div
+                  style={{
+                    color: '#D4C9A8',
+                    fontSize: '11px',
+                  }}
+                >
                   POINTS
                 </div>
               </motion.div>
@@ -441,7 +452,7 @@ export default function LaserGame() {
                   gridTemplateColumns:
                     'repeat(3, minmax(0, 1fr))',
                   width: '100%',
-                  gap: '12px',
+                  gap: '8px',
                 }}
               >
                 {[
@@ -463,28 +474,28 @@ export default function LaserGame() {
                 ].map((item, index) => (
                   <motion.div
                     key={item.label}
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
-                      delay: 1 + index * 0.15,
+                      delay: 0.8 + index * 0.12,
                     }}
                     style={{
-                      padding: '20px 8px',
-                      borderRadius: '18px',
+                      padding: '10px 5px',
+                      borderRadius: '14px',
                       background: 'rgba(255,255,255,0.07)',
                       border:
                         '1px solid rgba(255,255,255,0.12)',
                     }}
                   >
-                    <div style={{ fontSize: '30px' }}>
+                    <div style={{ fontSize: '22px' }}>
                       {item.icon}
                     </div>
 
                     <div
                       style={{
-                        fontSize: 'clamp(20px, 4vw, 30px)',
+                        fontSize: 'clamp(18px, 3vh, 25px)',
                         fontWeight: 900,
-                        margin: '8px 0',
+                        margin: '5px 0',
                       }}
                     >
                       {item.value}
@@ -493,8 +504,8 @@ export default function LaserGame() {
                     <div
                       style={{
                         color: '#AAA8C2',
-                        fontSize: '11px',
-                        fontWeight: 800,
+                        fontSize: '9px',
+                        fontWeight: 700,
                       }}
                     >
                       {item.label}
@@ -505,23 +516,23 @@ export default function LaserGame() {
 
               {/* Bouton de fermeture */}
               <motion.button
-                whileHover={{ scale: 1.06, y: -3 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.04, y: -2 }}
+                whileTap={{ scale: 0.96 }}
                 onClick={closeVictory}
                 style={{
                   width: '100%',
-                  maxWidth: '380px',
-                  padding: '19px',
+                  maxWidth: '340px',
+                  padding: '13px',
                   border: 0,
-                  borderRadius: '16px',
+                  borderRadius: '13px',
                   background:
                     'linear-gradient(90deg, #FFD76A, #FF9F43)',
                   color: '#21162A',
-                  fontSize: '17px',
-                  fontWeight: 950,
+                  fontSize: '13px',
+                  fontWeight: 900,
                   cursor: 'pointer',
                   boxShadow:
-                    '0 8px 30px rgba(255,180,60,0.25)',
+                    '0 8px 25px rgba(255,180,60,0.25)',
                 }}
               >
                 CONTINUER VERS LE MENU
