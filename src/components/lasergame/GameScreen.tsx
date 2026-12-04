@@ -144,8 +144,7 @@ export default function GameScreen({
 
   const hud = useGameLoop(game, canvas);
 
-  // Important : la fin de partie n'est plus affichée dans le terrain.
-  // Seuls le compte à rebours et la pause restent dans le stage.
+  // La fin de partie n'est plus affichée dans le terrain.
   const overlayKey = paused
     ? 'pause'
     : count !== null
@@ -249,7 +248,7 @@ export default function GameScreen({
           )}
         </AnimatePresence>
 
-        {/* Pause et compte à rebours uniquement */}
+        {/* Pause et compte à rebours */}
         <AnimatePresence>
           {overlayKey && (
             <motion.div
@@ -332,7 +331,7 @@ export default function GameScreen({
         </Button>
       </div>
 
-      {/* GRAND ÉCRAN DE VICTOIRE PLEIN ÉCRAN */}
+      {/* GRAND ÉCRAN DE VICTOIRE */}
       <AnimatePresence>
         {end && (
           <motion.div
@@ -345,13 +344,12 @@ export default function GameScreen({
               inset: 0,
               zIndex: 99999,
               width: '100%',
-              height: '100%',
-              minHeight: '100dvh',
-              overflowY: 'auto',
+              height: '100dvh',
+              overflow: 'hidden',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: '20px',
+              padding: '12px',
               boxSizing: 'border-box',
               background:
                 'radial-gradient(circle at 50% 20%, rgba(100,65,180,0.35), transparent 45%), rgba(5,7,20,0.97)',
@@ -403,10 +401,10 @@ export default function GameScreen({
                 position: 'relative',
                 zIndex: 1,
                 width: 'min(100%, 760px)',
-                maxHeight: 'calc(100dvh - 40px)',
-                overflowY: 'auto',
+                maxHeight: 'calc(100dvh - 24px)',
+                overflow: 'hidden',
                 boxSizing: 'border-box',
-                padding: 'clamp(22px, 5vw, 48px)',
+                padding: 'clamp(16px, 4vw, 38px)',
                 borderRadius: '30px',
                 background:
                   'linear-gradient(145deg, #292044 0%, #17172d 55%, #101426 100%)',
@@ -418,7 +416,7 @@ export default function GameScreen({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: '15px',
+                gap: 'clamp(6px, 1.5vh, 15px)',
               }}
             >
               {/* Trophée animé */}
@@ -438,8 +436,8 @@ export default function GameScreen({
                   repeatDelay: 2,
                 }}
                 style={{
-                  fontSize: 'clamp(65px, 12vw, 100px)',
-                  lineHeight: 1.2,
+                  fontSize: 'clamp(48px, 9vh, 85px)',
+                  lineHeight: 1.1,
                   filter:
                     'drop-shadow(0 0 25px rgba(255,200,50,0.45))',
                 }}
@@ -458,7 +456,7 @@ export default function GameScreen({
                 }}
                 transition={{ delay: 0.3 }}
                 style={{
-                  fontSize: 'clamp(12px, 2vw, 15px)',
+                  fontSize: 'clamp(10px, 1.8vh, 15px)',
                   fontWeight: 900,
                   color: '#FFD76A',
                 }}
@@ -477,7 +475,7 @@ export default function GameScreen({
                 }}
                 transition={{ delay: 0.4 }}
                 style={{
-                  fontSize: 'clamp(25px, 5vw, 42px)',
+                  fontSize: 'clamp(22px, 4vh, 38px)',
                   lineHeight: 1.2,
                   fontWeight: 900,
                   margin: 0,
@@ -492,8 +490,8 @@ export default function GameScreen({
               <p
                 style={{
                   color: '#BDB9D3',
-                  fontSize: 'clamp(14px, 2vw, 17px)',
-                  margin: '0 0 5px',
+                  fontSize: 'clamp(12px, 1.8vh, 16px)',
+                  margin: 0,
                 }}
               >
                 Félicitations ! Voici le bilan de ta mission.
@@ -518,7 +516,7 @@ export default function GameScreen({
                     style={{
                       width: '100%',
                       boxSizing: 'border-box',
-                      padding: '22px 15px',
+                      padding: 'clamp(10px, 2vh, 20px) 15px',
                       borderRadius: '22px',
                       background:
                         'linear-gradient(135deg, rgba(255,215,106,0.2), rgba(255,170,55,0.06))',
@@ -528,7 +526,7 @@ export default function GameScreen({
                   >
                     <div
                       style={{
-                        fontSize: '13px',
+                        fontSize: 'clamp(10px, 1.6vh, 13px)',
                         letterSpacing: '3px',
                         color: '#E6D5A5',
                         fontWeight: 800,
@@ -548,9 +546,9 @@ export default function GameScreen({
                       }}
                       transition={{ delay: 0.7 }}
                       style={{
-                        fontSize: 'clamp(48px, 9vw, 76px)',
+                        fontSize: 'clamp(38px, 8vh, 70px)',
                         fontWeight: 1000,
-                        lineHeight: 1.2,
+                        lineHeight: 1.15,
                         color: '#FFD76A',
                         textShadow:
                           '0 0 30px rgba(255,215,106,0.3)',
@@ -561,7 +559,7 @@ export default function GameScreen({
 
                     <div
                       style={{
-                        fontSize: '14px',
+                        fontSize: 'clamp(10px, 1.6vh, 14px)',
                         color: '#D4C9A8',
                       }}
                     >
@@ -575,7 +573,7 @@ export default function GameScreen({
                       display: 'grid',
                       gridTemplateColumns:
                         'repeat(3, minmax(0, 1fr))',
-                      gap: 'clamp(8px, 2vw, 16px)',
+                      gap: 'clamp(6px, 1.5vw, 16px)',
                       width: '100%',
                     }}
                   >
@@ -616,12 +614,12 @@ export default function GameScreen({
                           border:
                             '1px solid rgba(255,255,255,0.12)',
                           borderRadius: '18px',
-                          padding: 'clamp(12px, 3vw, 22px) 5px',
+                          padding: 'clamp(8px, 1.8vh, 18px) 5px',
                         }}
                       >
                         <div
                           style={{
-                            fontSize: 'clamp(25px, 5vw, 34px)',
+                            fontSize: 'clamp(20px, 4vh, 32px)',
                           }}
                         >
                           {item.icon}
@@ -629,9 +627,9 @@ export default function GameScreen({
 
                         <div
                           style={{
-                            fontSize: 'clamp(20px, 4vw, 30px)',
+                            fontSize: 'clamp(17px, 3.5vh, 28px)',
                             fontWeight: 900,
-                            margin: '8px 0 4px',
+                            margin: '5px 0 3px',
                             color: '#fff',
                           }}
                         >
@@ -640,7 +638,7 @@ export default function GameScreen({
 
                         <div
                           style={{
-                            fontSize: 'clamp(11px, 2vw, 14px)',
+                            fontSize: 'clamp(10px, 1.6vh, 14px)',
                             color: '#AAA8C2',
                           }}
                         >
@@ -654,8 +652,8 @@ export default function GameScreen({
                 <p
                   style={{
                     color: '#D0CDE0',
-                    fontSize: '16px',
-                    margin: '12px 0',
+                    fontSize: '14px',
+                    margin: '8px 0',
                   }}
                 >
                   {end.detail}
@@ -676,10 +674,10 @@ export default function GameScreen({
                 style={{
                   display: 'grid',
                   gridTemplateColumns:
-                    'repeat(auto-fit, minmax(170px, 1fr))',
-                  gap: '12px',
+                    'repeat(auto-fit, minmax(150px, 1fr))',
+                  gap: '10px',
                   width: '100%',
-                  marginTop: '10px',
+                  marginTop: '5px',
                 }}
               >
                 <Button
