@@ -81,7 +81,12 @@ export async function POST(req: Request) {
     }
 
     return reply({ error: 'action' }, 400);
-  } catch {
-    return reply({ error: 'Serveur indisponible' }, 500);
+   } catch (error) {
+    console.error('ERREUR API ROOM:', error);
+
+    return reply({
+      error: 'Serveur indisponible',
+      details: error instanceof Error ? error.message : String(error),
+    }, 500);
   }
 }
