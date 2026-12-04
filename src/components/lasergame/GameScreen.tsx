@@ -71,10 +71,11 @@ export default function GameScreen({
 
       sound: playSound,
 
-      // Fin de partie et préparation de l'écran de victoire.
+      // Fin de partie.
       end: (result) => {
         music(false);
         setEnd(result);
+        setPaused(false);
 
         if (!result.entry) return;
 
@@ -86,10 +87,8 @@ export default function GameScreen({
           time: result.entry.time,
         });
 
-        // Enregistre le score sans bloquer l'écran de victoire.
-        saveScore(game.mode, result.entry).catch(() => {
-          // Le jeu continue même si le serveur est indisponible.
-        });
+        // Enregistrement du score.
+        saveScore(game.mode, result.entry).catch(() => {});
       },
     };
 
@@ -99,7 +98,7 @@ export default function GameScreen({
     };
   }, [game, stage, onVictory]);
 
-  // Affichage temporaire des messages du jeu.
+  // Affichage temporaire des messages.
   useEffect(() => {
     if (!banner) return;
 
@@ -145,13 +144,13 @@ export default function GameScreen({
 
   const hud = useGameLoop(game, canvas);
 
-  const overlayKey = end
-    ? 'end'
-    : paused
-      ? 'pause'
-      : count !== null
-        ? 'count'
-        : null;
+  // Important : la fin de partie n'est plus affichée dans le terrain.
+  // Seuls le compte à rebours et la pause restent dans le stage.
+  const overlayKey = paused
+    ? 'pause'
+    : count !== null
+      ? 'count'
+      : null;
 
   const stats = end?.entry;
 
@@ -206,6 +205,7 @@ export default function GameScreen({
 
       <Hud hud={hud} />
 
+      {/* Terrain de jeu */}
       <motion.div
         id="stage"
         className={hud.inverted ? 'invert' : ''}
@@ -218,9 +218,9 @@ export default function GameScreen({
           height={630}
         />
 
-        {/* Messages temporaires du jeu */}
+        {/* Messages temporaires */}
         <AnimatePresence>
-          {banner && (
+          {banner && !end && (
             <motion.div
               key={banner.id}
               id="banner"
@@ -249,7 +249,7 @@ export default function GameScreen({
           )}
         </AnimatePresence>
 
-        {/* Écrans de compte à rebours, pause et fin de partie */}
+        {/* Pause et compte à rebours uniquement */}
         <AnimatePresence>
           {overlayKey && (
             <motion.div
@@ -264,7 +264,6 @@ export default function GameScreen({
                 justifyContent: 'center',
                 padding: '12px',
                 boxSizing: 'border-box',
-                overflow: 'hidden',
               }}
             >
               {overlayKey === 'count' && (
@@ -285,7 +284,14 @@ export default function GameScreen({
               )}
 
               {overlayKey === 'pause' && (
-                <>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '20px',
+                  }}
+                >
                   <h2>PAUSE</h2>
 
                   <Button
@@ -295,334 +301,14 @@ export default function GameScreen({
                   >
                     Reprendre
                   </Button>
-                </>
-              )}
-
-              {overlayKey === 'end' && end && (
-                <motion.div
-                  className="end-card"
-                  initial={{
-                    opacity: 0,
-                    y: 35,
-                    scale: 0.9,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                  }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 180,
-                    damping: 18,
-                    delay: 0.1,
-                  }}
-                  style={{
-                    width: 'min(94vw, 620px)',
-                    minHeight: 'min(650px, calc(100dvh - 32px))',
-                    boxSizing: 'border-box',
-                    padding: 'clamp(18px, 3vw, 30px)',
-                    borderRadius: '26px',
-                    background:
-                      'linear-gradient(145deg, #211d3b 0%, #111426 100%)',
-                    border: '1px solid rgba(255,255,255,0.18)',
-                    boxShadow: '0 25px 80px rgba(0,0,0,0.65)',
-                    color: '#fff',
-                    textAlign: 'center',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    gap: '8px',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {/* Trophée */}
-                  <motion.div
-                    initial={{
-                      scale: 0,
-                      rotate: -25,
-                    }}
-                    animate={{
-                      scale: [0, 1.2, 1],
-                      rotate: [-25, 8, 0],
-                      y: [0, -7, 0],
-                    }}
-                    transition={{
-                      duration: 0.8,
-                      repeat: Infinity,
-                      repeatDelay: 2.5,
-                    }}
-                    style={{
-                      fontSize: 'clamp(32px, 5vw, 46px)',
-                      marginBottom: '3px',
-                    }}
-                  >
-                    🏆
-                  </motion.div>
-
-                  <motion.div
-                    initial={{
-                      opacity: 0,
-                      letterSpacing: '8px',
-                    }}
-                    animate={{
-                      opacity: 1,
-                      letterSpacing: '3px',
-                    }}
-                    transition={{ delay: 0.2 }}
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 800,
-                      color: '#FFD76A',
-                      marginBottom: '4px',
-                    }}
-                  >
-                    MISSION TERMINÉE
-                  </motion.div>
-
-                  <motion.h2
-                    initial={{
-                      opacity: 0,
-                      y: 12,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    transition={{ delay: 0.25 }}
-                    style={{
-                      fontSize: 'clamp(20px, 4vw, 29px)',
-                      lineHeight: 1.25,
-                      margin: '0 0 5px',
-                      color: '#fff',
-                    }}
-                  >
-                    {end.title}
-                  </motion.h2>
-
-                  <p
-                    style={{
-                      color: '#B9B7D0',
-                      fontSize: '13px',
-                      margin: '0 0 12px',
-                    }}
-                  >
-                    Voici le bilan de ta partie
-                  </p>
-
-                  {stats ? (
-                    <>
-                      {/* Score principal */}
-                      <motion.div
-                        initial={{
-                          opacity: 0,
-                          scale: 0.85,
-                        }}
-                        animate={{
-                          opacity: 1,
-                          scale: 1,
-                        }}
-                        transition={{
-                          delay: 0.35,
-                          type: 'spring',
-                        }}
-                        style={{
-                          padding: '16px 12px',
-                          borderRadius: '18px',
-                          background:
-                            'linear-gradient(135deg, rgba(255,215,106,0.18), rgba(255,170,55,0.06))',
-                          border:
-                            '1px solid rgba(255,215,106,0.3)',
-                          marginBottom: '8px',
-                        }}
-                      >
-                        <div
-                          style={{
-                            fontSize: '11px',
-                            letterSpacing: '2px',
-                            color: '#E6D5A5',
-                            fontWeight: 700,
-                          }}
-                        >
-                          SCORE TOTAL
-                        </div>
-
-                        <motion.div
-                          initial={{
-                            opacity: 0,
-                            y: 12,
-                          }}
-                          animate={{
-                            opacity: 1,
-                            y: 0,
-                          }}
-                          transition={{ delay: 0.45 }}
-                          style={{
-                            fontSize: 'clamp(38px, 7vw, 54px)',
-                            fontWeight: 900,
-                            lineHeight: 1.25,
-                            color: '#FFD76A',
-                            textShadow:
-                              '0 0 22px rgba(255,215,106,0.25)',
-                          }}
-                        >
-                          {stats.score.toLocaleString('fr-FR')}
-                        </motion.div>
-
-                        <div
-                          style={{
-                            fontSize: '12px',
-                            color: '#D4C9A8',
-                          }}
-                        >
-                          points
-                        </div>
-                      </motion.div>
-
-                      {/* Statistiques */}
-                      <div
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns:
-                            'repeat(3, minmax(0, 1fr))',
-                          gap: '14px',
-                          marginBottom: '10px',
-                        }}
-                      >
-                        {[
-                          {
-                            icon: '🚪',
-                            value: stats.doors,
-                            label: 'Portes',
-                          },
-                          {
-                            icon: '⚡',
-                            value: stats.clicks,
-                            label: 'Actions',
-                          },
-                          {
-                            icon: '⏱️',
-                            value: `${stats.time} s`,
-                            label: 'Temps',
-                          },
-                        ].map((item, index) => (
-                          <motion.div
-                            key={item.label}
-                            initial={{
-                              opacity: 0,
-                              y: 20,
-                            }}
-                            animate={{
-                              opacity: 1,
-                              y: 0,
-                            }}
-                            transition={{
-                              delay: 0.55 + index * 0.12,
-                              type: 'spring',
-                            }}
-                            whileHover={{
-                              scale: 1.06,
-                              y: -3,
-                            }}
-                            style={{
-                              background:
-                                'rgba(255,255,255,0.07)',
-                              border:
-                                '1px solid rgba(255,255,255,0.09)',
-                              borderRadius: '15px',
-                              padding: '14px 5px',
-                            }}
-                          >
-                            <div style={{ fontSize: '22px' }}>
-                              {item.icon}
-                            </div>
-
-                            <div
-                              style={{
-                                fontSize:
-                                  'clamp(18px, 3vw, 23px)',
-                                fontWeight: 800,
-                                margin: '5px 0 3px',
-                                color: '#fff',
-                              }}
-                            >
-                              {item.value}
-                            </div>
-
-                            <div
-                              style={{
-                                fontSize: '11px',
-                                color: '#AAA8C2',
-                              }}
-                            >
-                              {item.label}
-                            </div>
-                          </motion.div>
-                        ))}
-                      </div>
-                    </>
-                  ) : (
-                    <p
-                      style={{
-                        color: '#D0CDE0',
-                        fontSize: '14px',
-                        margin: '12px 0 20px',
-                      }}
-                    >
-                      {end.detail}
-                    </p>
-                  )}
-
-                  {/* Boutons */}
-                  <motion.div
-                    initial={{
-                      opacity: 0,
-                      y: 15,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    transition={{ delay: 0.7 }}
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: '1fr',
-                      gap: '12px',
-                      width: '100%',
-                      marginTop: '8px',
-                    }}
-                  >
-                    <Button
-                      icon="replay"
-                      tone="green"
-                      onClick={onReplay}
-                    >
-                      Rejouer
-                    </Button>
-
-                    <Button
-                      icon="trophy"
-                      tone="gold"
-                      onClick={onBoard}
-                    >
-                      Classements
-                    </Button>
-
-                    <Button
-                      icon="home"
-                      tone="violet"
-                      onClick={onMenu}
-                    >
-                      Retour au menu
-                    </Button>
-                  </motion.div>
-                </motion.div>
+                </div>
               )}
             </motion.div>
           )}
         </AnimatePresence>
       </motion.div>
 
+      {/* Contrôles */}
       <TouchControls game={game} />
 
       <div className="row">
@@ -645,6 +331,385 @@ export default function GameScreen({
           Menu
         </Button>
       </div>
+
+      {/* GRAND ÉCRAN DE VICTOIRE PLEIN ÉCRAN */}
+      <AnimatePresence>
+        {end && (
+          <motion.div
+            key="victory-fullscreen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 99999,
+              width: '100%',
+              height: '100%',
+              minHeight: '100dvh',
+              overflowY: 'auto',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '20px',
+              boxSizing: 'border-box',
+              background:
+                'radial-gradient(circle at 50% 20%, rgba(100,65,180,0.35), transparent 45%), rgba(5,7,20,0.97)',
+              backdropFilter: 'blur(16px)',
+            }}
+          >
+            {/* Lumières décoratives */}
+            <motion.div
+              animate={{
+                scale: [1, 1.25, 1],
+                opacity: [0.25, 0.5, 0.25],
+              }}
+              transition={{
+                duration: 4,
+                repeat: Infinity,
+              }}
+              style={{
+                position: 'fixed',
+                width: 'min(70vw, 600px)',
+                height: 'min(70vw, 600px)',
+                borderRadius: '50%',
+                background:
+                  'radial-gradient(circle, rgba(255,190,60,0.16), transparent 70%)',
+                pointerEvents: 'none',
+              }}
+            />
+
+            <motion.div
+              className="end-card"
+              initial={{
+                opacity: 0,
+                y: 70,
+                scale: 0.75,
+                rotateX: 12,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                rotateX: 0,
+              }}
+              transition={{
+                type: 'spring',
+                stiffness: 130,
+                damping: 17,
+                delay: 0.1,
+              }}
+              style={{
+                position: 'relative',
+                zIndex: 1,
+                width: 'min(100%, 760px)',
+                maxHeight: 'calc(100dvh - 40px)',
+                overflowY: 'auto',
+                boxSizing: 'border-box',
+                padding: 'clamp(22px, 5vw, 48px)',
+                borderRadius: '30px',
+                background:
+                  'linear-gradient(145deg, #292044 0%, #17172d 55%, #101426 100%)',
+                border: '1px solid rgba(255,255,255,0.2)',
+                boxShadow:
+                  '0 30px 100px rgba(0,0,0,0.75), 0 0 50px rgba(255,190,60,0.1)',
+                color: '#fff',
+                textAlign: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '15px',
+              }}
+            >
+              {/* Trophée animé */}
+              <motion.div
+                initial={{
+                  scale: 0,
+                  rotate: -35,
+                }}
+                animate={{
+                  scale: [0, 1.25, 1],
+                  rotate: [-35, 12, 0],
+                  y: [0, -12, 0],
+                }}
+                transition={{
+                  duration: 1,
+                  repeat: Infinity,
+                  repeatDelay: 2,
+                }}
+                style={{
+                  fontSize: 'clamp(65px, 12vw, 100px)',
+                  lineHeight: 1.2,
+                  filter:
+                    'drop-shadow(0 0 25px rgba(255,200,50,0.45))',
+                }}
+              >
+                🏆
+              </motion.div>
+
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  letterSpacing: '12px',
+                }}
+                animate={{
+                  opacity: 1,
+                  letterSpacing: '4px',
+                }}
+                transition={{ delay: 0.3 }}
+                style={{
+                  fontSize: 'clamp(12px, 2vw, 15px)',
+                  fontWeight: 900,
+                  color: '#FFD76A',
+                }}
+              >
+                MISSION TERMINÉE
+              </motion.div>
+
+              <motion.h1
+                initial={{
+                  opacity: 0,
+                  y: 20,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{ delay: 0.4 }}
+                style={{
+                  fontSize: 'clamp(25px, 5vw, 42px)',
+                  lineHeight: 1.2,
+                  fontWeight: 900,
+                  margin: 0,
+                  color: '#fff',
+                  textShadow:
+                    '0 0 25px rgba(255,255,255,0.15)',
+                }}
+              >
+                {end.title}
+              </motion.h1>
+
+              <p
+                style={{
+                  color: '#BDB9D3',
+                  fontSize: 'clamp(14px, 2vw, 17px)',
+                  margin: '0 0 5px',
+                }}
+              >
+                Félicitations ! Voici le bilan de ta mission.
+              </p>
+
+              {stats ? (
+                <>
+                  {/* Score */}
+                  <motion.div
+                    initial={{
+                      opacity: 0,
+                      scale: 0.7,
+                    }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                    }}
+                    transition={{
+                      delay: 0.55,
+                      type: 'spring',
+                    }}
+                    style={{
+                      width: '100%',
+                      boxSizing: 'border-box',
+                      padding: '22px 15px',
+                      borderRadius: '22px',
+                      background:
+                        'linear-gradient(135deg, rgba(255,215,106,0.2), rgba(255,170,55,0.06))',
+                      border:
+                        '1px solid rgba(255,215,106,0.4)',
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: '13px',
+                        letterSpacing: '3px',
+                        color: '#E6D5A5',
+                        fontWeight: 800,
+                      }}
+                    >
+                      SCORE TOTAL
+                    </div>
+
+                    <motion.div
+                      initial={{
+                        opacity: 0,
+                        y: 15,
+                      }}
+                      animate={{
+                        opacity: 1,
+                        y: 0,
+                      }}
+                      transition={{ delay: 0.7 }}
+                      style={{
+                        fontSize: 'clamp(48px, 9vw, 76px)',
+                        fontWeight: 1000,
+                        lineHeight: 1.2,
+                        color: '#FFD76A',
+                        textShadow:
+                          '0 0 30px rgba(255,215,106,0.3)',
+                      }}
+                    >
+                      {stats.score.toLocaleString('fr-FR')}
+                    </motion.div>
+
+                    <div
+                      style={{
+                        fontSize: '14px',
+                        color: '#D4C9A8',
+                      }}
+                    >
+                      points
+                    </div>
+                  </motion.div>
+
+                  {/* Statistiques */}
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns:
+                        'repeat(3, minmax(0, 1fr))',
+                      gap: 'clamp(8px, 2vw, 16px)',
+                      width: '100%',
+                    }}
+                  >
+                    {[
+                      {
+                        icon: '🚪',
+                        value: stats.doors,
+                        label: 'Portes',
+                      },
+                      {
+                        icon: '⚡',
+                        value: stats.clicks,
+                        label: 'Actions',
+                      },
+                      {
+                        icon: '⏱️',
+                        value: `${stats.time} s`,
+                        label: 'Temps',
+                      },
+                    ].map((item, index) => (
+                      <motion.div
+                        key={item.label}
+                        initial={{
+                          opacity: 0,
+                          y: 25,
+                        }}
+                        animate={{
+                          opacity: 1,
+                          y: 0,
+                        }}
+                        transition={{
+                          delay: 0.8 + index * 0.15,
+                          type: 'spring',
+                        }}
+                        style={{
+                          background:
+                            'rgba(255,255,255,0.08)',
+                          border:
+                            '1px solid rgba(255,255,255,0.12)',
+                          borderRadius: '18px',
+                          padding: 'clamp(12px, 3vw, 22px) 5px',
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: 'clamp(25px, 5vw, 34px)',
+                          }}
+                        >
+                          {item.icon}
+                        </div>
+
+                        <div
+                          style={{
+                            fontSize: 'clamp(20px, 4vw, 30px)',
+                            fontWeight: 900,
+                            margin: '8px 0 4px',
+                            color: '#fff',
+                          }}
+                        >
+                          {item.value}
+                        </div>
+
+                        <div
+                          style={{
+                            fontSize: 'clamp(11px, 2vw, 14px)',
+                            color: '#AAA8C2',
+                          }}
+                        >
+                          {item.label}
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p
+                  style={{
+                    color: '#D0CDE0',
+                    fontSize: '16px',
+                    margin: '12px 0',
+                  }}
+                >
+                  {end.detail}
+                </p>
+              )}
+
+              {/* Boutons */}
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  y: 20,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{ delay: 1.1 }}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns:
+                    'repeat(auto-fit, minmax(170px, 1fr))',
+                  gap: '12px',
+                  width: '100%',
+                  marginTop: '10px',
+                }}
+              >
+                <Button
+                  icon="replay"
+                  tone="green"
+                  onClick={onReplay}
+                >
+                  Rejouer
+                </Button>
+
+                <Button
+                  icon="trophy"
+                  tone="gold"
+                  onClick={onBoard}
+                >
+                  Classements
+                </Button>
+
+                <Button
+                  icon="home"
+                  tone="violet"
+                  onClick={onMenu}
+                >
+                  Retour au menu
+                </Button>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
