@@ -218,16 +218,14 @@ export default function GameScreen({
               key={overlayKey}
               id="overlay"
               initial={{ opacity: 0 }}
-              animate={{
-                opacity: 1,
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 padding: '12px',
                 boxSizing: 'border-box',
-              }}
-              exit={{ opacity: 0 }}
-              style={{
                 overflow: 'hidden',
               }}
             >
@@ -281,7 +279,7 @@ export default function GameScreen({
                     overflow: 'hidden',
                   }}
                 >
-                  {/* Trophée */}
+                  {/* Trophée animé */}
                   <motion.div
                     initial={{ scale: 0, rotate: -25 }}
                     animate={{
@@ -302,6 +300,7 @@ export default function GameScreen({
                     🏆
                   </motion.div>
 
+                  {/* Titre */}
                   <motion.div
                     initial={{ opacity: 0, letterSpacing: '8px' }}
                     animate={{ opacity: 1, letterSpacing: '3px' }}
@@ -316,7 +315,6 @@ export default function GameScreen({
                     MISSION TERMINÉE
                   </motion.div>
 
-                  {/* Titre */}
                   <motion.h2
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -462,80 +460,150 @@ export default function GameScreen({
                     </p>
                   )}
 
-                  {/* Message de synchronisation */}
+                  {/* Alerte animée */}
                   <AnimatePresence mode="wait">
                     {note && (
                       <motion.div
                         key={note}
-                        initial={{ opacity: 0, y: 25, scale: 0.85 }}
+                        initial={{
+                          opacity: 0,
+                          y: 120,
+                          scale: 0.65,
+                          rotateX: 25,
+                        }}
                         animate={{
                           opacity: 1,
                           y: 0,
                           scale: 1,
-                          boxShadow: [
-                            '0 0 0 rgba(255,170,70,0)',
-                            '0 0 22px rgba(255,170,70,0.16)',
-                            '0 0 0 rgba(255,170,70,0)',
-                          ],
+                          rotateX: 0,
                         }}
-                        exit={{ opacity: 0, y: -12, scale: 0.9 }}
+                        exit={{
+                          opacity: 0,
+                          y: -100,
+                          scale: 0.75,
+                          rotateX: -20,
+                          filter: 'blur(8px)',
+                        }}
                         transition={{
                           type: 'spring',
-                          stiffness: 220,
-                          damping: 17,
-                          boxShadow: {
-                            duration: 2,
-                            repeat: Infinity,
-                          },
+                          stiffness: 130,
+                          damping: 15,
+                          mass: 0.8,
                         }}
                         style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '10px',
-                          padding: '13px',
-                          borderRadius: '13px',
-                          marginBottom: '10px',
-                          background: warning
-                            ? 'rgba(255,165,70,0.12)'
-                            : 'rgba(70,220,150,0.12)',
-                          border: warning
-                            ? '1px solid rgba(255,165,70,0.35)'
-                            : '1px solid rgba(70,220,150,0.3)',
-                          color: warning ? '#FFD09A' : '#A8F0C5',
-                          fontSize: '12px',
-                          textAlign: 'center',
+                          width: '100%',
+                          boxSizing: 'border-box',
+                          margin: '15px 0',
+                          perspective: '800px',
                         }}
                       >
-                        <motion.span
-                          animate={
-                            warning
-                              ? {
-                                  rotate: [0, -12, 12, -8, 0],
-                                  scale: [1, 1.15, 1],
-                                }
-                              : { scale: [1, 1.25, 1] }
-                          }
-                          transition={{
-                            duration: 1.5,
-                            repeat: Infinity,
-                            ease: 'easeInOut',
+                        <motion.div
+                          animate={{
+                            boxShadow: warning
+                              ? [
+                                  '0 0 8px rgba(255,150,60,0.08)',
+                                  '0 0 28px rgba(255,150,60,0.28)',
+                                  '0 0 8px rgba(255,150,60,0.08)',
+                                ]
+                              : [
+                                  '0 0 8px rgba(70,220,150,0.08)',
+                                  '0 0 28px rgba(70,220,150,0.25)',
+                                  '0 0 8px rgba(70,220,150,0.08)',
+                                ],
                           }}
+                          transition={{ duration: 2, repeat: Infinity }}
                           style={{
-                            fontSize: '21px',
-                            flexShrink: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '15px',
+                            padding: '18px',
+                            borderRadius: '18px',
+                            background: warning
+                              ? 'linear-gradient(120deg, #382719, #251B20)'
+                              : 'linear-gradient(120deg, #153B32, #192D35)',
+                            border: warning
+                              ? '1px solid rgba(255,165,70,0.55)'
+                              : '1px solid rgba(70,220,150,0.5)',
+                            overflow: 'hidden',
+                            position: 'relative',
                           }}
                         >
-                          {warning ? '⚠️' : '✓'}
-                        </motion.span>
+                          {/* Icône animée */}
+                          <motion.div
+                            initial={{ scale: 0, rotate: -90 }}
+                            animate={{ scale: 1, rotate: 0 }}
+                            transition={{
+                              delay: 0.2,
+                              type: 'spring',
+                              stiffness: 220,
+                            }}
+                            style={{
+                              width: '52px',
+                              height: '52px',
+                              flexShrink: 0,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              borderRadius: '15px',
+                              background: warning
+                                ? 'rgba(255,165,70,0.16)'
+                                : 'rgba(70,220,150,0.16)',
+                              fontSize: '27px',
+                            }}
+                          >
+                            <motion.span
+                              animate={
+                                warning
+                                  ? { rotate: [0, -10, 10, -10, 0] }
+                                  : { scale: [1, 1.2, 1] }
+                              }
+                              transition={{
+                                duration: 1.4,
+                                repeat: Infinity,
+                              }}
+                            >
+                              {warning ? '⚠️' : '✓'}
+                            </motion.span>
+                          </motion.div>
 
-                        <motion.span
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ delay: 0.2 }}
-                        >
-                          {note}
-                        </motion.span>
+                          {/* Texte organisé */}
+                          <div
+                            style={{
+                              flex: 1,
+                              minWidth: 0,
+                              textAlign: 'left',
+                            }}
+                          >
+                            <div
+                              style={{
+                                color: warning ? '#FFBC75' : '#83EAB5',
+                                fontSize: '10px',
+                                fontWeight: 900,
+                                letterSpacing: '2px',
+                                marginBottom: '5px',
+                              }}
+                            >
+                              {warning
+                                ? 'SYNCHRONISATION'
+                                : 'ENREGISTREMENT'}
+                            </div>
+
+                            <motion.div
+                              initial={{ opacity: 0, x: 20 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: 0.3 }}
+                              style={{
+                                color: warning ? '#FFE0BC' : '#C5FFE0',
+                                fontSize: '14px',
+                                fontWeight: 800,
+                                lineHeight: 1.5,
+                                overflowWrap: 'anywhere',
+                              }}
+                            >
+                              {note}
+                            </motion.div>
+                          </div>
+                        </motion.div>
                       </motion.div>
                     )}
                   </AnimatePresence>
